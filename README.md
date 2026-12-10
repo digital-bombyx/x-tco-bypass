@@ -1,25 +1,25 @@
 # x-tco-bypass
 
-Юзерскрипт для X (Twitter): ссылки в постах открываются напрямую, без редиректа через `t.co`.
+A userscript for X (Twitter) that opens links in posts directly, without the `t.co` redirect.
 
-## Установка
+## Installation
 
-1. Поставьте менеджер юзерскриптов: [Tampermonkey](https://www.tampermonkey.net/) или [Violentmonkey](https://violentmonkey.github.io/).
-2. Откройте [x-tco-bypass.user.js](https://raw.githubusercontent.com/digital-bombyx/x-tco-bypass/main/x-tco-bypass.user.js) и подтвердите установку.
+1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+2. Open [x-tco-bypass.user.js](https://raw.githubusercontent.com/digital-bombyx/x-tco-bypass/main/x-tco-bypass.user.js) and confirm the installation.
 
-Обновления подтягиваются автоматически из этого репозитория.
+Updates are pulled automatically from this repository.
 
-## Как работает
+## How it works
 
-- Полный адрес ссылки берётся из атрибута `title`, который X ставит на ссылки в постах.
-- Если `title` нет, адрес берётся из текста ссылки. Обрезанный текст (с `…` в конце) не используется: такая ссылка остаётся на `t.co`.
-- `href` у ссылок подменяется на настоящий адрес, поэтому при наведении видно, куда ведёт ссылка.
-- Клик скрипт обрабатывает сам и открывает ссылку в новой вкладке, чтобы X не подставил свой адрес. Средняя кнопка и Ctrl+клик открывают вкладку в фоне.
+- The full link URL is taken from the `title` attribute that X sets on links in posts.
+- If there is no `title`, the URL is taken from the link text. Truncated text (ending with `…`) is never used: such a link stays on `t.co`.
+- Each link's `href` is replaced with the real URL, so hovering shows where the link actually goes.
+- The script handles the click itself and opens the link in a new tab, so X cannot swap the URL. Middle click and Ctrl+click open the tab in the background.
 
-## Благодарности
+## Credits
 
-Идея взята из скрипта [Bypass t.co on X](https://greasyfork.org/ru/scripts/569049-bypass-t-co-on-x) на Greasy Fork. Здесь он доработан под новую разметку X, где полный адрес ссылки лежит в `title`.
+The idea comes from the [Bypass t.co on X](https://greasyfork.org/scripts/569049-bypass-t-co-on-x) script on Greasy Fork. This version is adapted to the current X markup, where the full link URL is stored in `title`.
 
-## Лицензия
+## License
 
 [MIT](LICENSE)

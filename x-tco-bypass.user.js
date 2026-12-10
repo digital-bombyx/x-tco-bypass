@@ -2,7 +2,7 @@
 // @name         Bypass t.co on X
 // @namespace    https://github.com/digital-bombyx/x-tco-bypass
 // @version      1.3
-// @description  Открывает ссылки на X.com напрямую, минуя редирект t.co
+// @description  Opens links on X.com directly, skipping the t.co redirect
 // @author       digital-bombyx
 // @license      MIT
 // @homepageURL  https://github.com/digital-bombyx/x-tco-bypass
@@ -32,13 +32,13 @@
         }
     }
 
-    // Полный URL: сначала из title (новая разметка X), потом из текста
+    // Full URL: from the title attribute first (current X markup), then from the link text
     function extractRealUrl(link) {
         const fromTitle = toUrl(link.getAttribute('title'));
         if (fromTitle) return fromTitle;
 
         const text = link.textContent.trim();
-        // Текст с многоточием в конце обрезан: такой адрес не берём
+        // Text ending with an ellipsis is truncated, so it is not a usable URL
         if (text.endsWith('…')) return null;
         return toUrl(text);
     }
@@ -61,6 +61,7 @@
         return url && link.href === url ? url : null;
     }
 
+    // Process links added while scrolling, at most once per frame
     let scheduled = false;
     new MutationObserver(() => {
         if (scheduled) return;
@@ -72,11 +73,14 @@
     }).observe(document.body, { childList: true, subtree: true });
     processAll();
 
+    // Fix href again on hover in case X re-rendered the link back to t.co
     document.addEventListener('mouseover', (e) => {
         const link = e.target.closest?.('a[href]');
         if (link) processLink(link);
     }, true);
 
+    // Open the link ourselves so X's own click handler cannot swap the URL.
+    // Middle click and Ctrl/Cmd+click open the tab in the background.
     function onClick(e) {
         if (e.button !== 0 && e.button !== 1) return;
         const link = e.target.closest?.('a[href]');
