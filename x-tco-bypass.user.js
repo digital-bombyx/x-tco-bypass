@@ -1,0 +1,97 @@
+// ==UserScript==
+// @name         Bypass t.co on X
+// @namespace    https://github.com/digital-bombyx/x-tco-bypass
+// @version      1.3
+// @description  Открывает ссылки на X.com напрямую, минуя редирект t.co
+// @author       digital-bombyx
+// @license      MIT
+// @homepageURL  https://github.com/digital-bombyx/x-tco-bypass
+// @supportURL   https://github.com/digital-bombyx/x-tco-bypass/issues
+// @updateURL    https://raw.githubusercontent.com/digital-bombyx/x-tco-bypass/main/x-tco-bypass.user.js
+// @downloadURL  https://raw.githubusercontent.com/digital-bombyx/x-tco-bypass/main/x-tco-bypass.user.js
+// @match        *://x.com/*
+// @match        *://twitter.com/*
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=x.com
+// @grant        GM_openInTab
+// @run-at       document-idle
+// ==/UserScript==
+
+(function () {
+    'use strict';
+
+    const TCO = /^https?:\/\/t\.co\//i;
+
+    function toUrl(text) {
+        text = (text || '').trim();
+        if (!text || /\s/.test(text) || !text.includes('.') || text.includes('…')) return null;
+        if (!/^https?:\/\//i.test(text)) text = 'https://' + text;
+        try {
+            return new URL(text).href;
+        } catch {
+            return null;
+        }
+    }
+
+    // Полный URL: сначала из title (новая разметка X), потом из текста
+    function extractRealUrl(link) {
+        const fromTitle = toUrl(link.getAttribute('title'));
+        if (fromTitle) return fromTitle;
+
+        const text = link.textContent.trim();
+        // Текст с многоточием в конце обрезан: такой адрес не берём
+        if (text.endsWith('…')) return null;
+        return toUrl(text);
+    }
+
+    function processLink(link) {
+        if (!TCO.test(link.href)) return;
+        const realUrl = extractRealUrl(link);
+        if (!realUrl) return;
+        link.dataset.realUrl = realUrl;
+        link.href = realUrl;
+    }
+
+    function processAll() {
+        document.querySelectorAll('a[href^="https://t.co/"]').forEach(processLink);
+    }
+
+    function getRealUrl(link) {
+        if (TCO.test(link.href)) processLink(link);
+        const url = link.dataset.realUrl;
+        return url && link.href === url ? url : null;
+    }
+
+    let scheduled = false;
+    new MutationObserver(() => {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+            scheduled = false;
+            processAll();
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+    processAll();
+
+    document.addEventListener('mouseover', (e) => {
+        const link = e.target.closest?.('a[href]');
+        if (link) processLink(link);
+    }, true);
+
+    function onClick(e) {
+        if (e.button !== 0 && e.button !== 1) return;
+        const link = e.target.closest?.('a[href]');
+        if (!link) return;
+        const url = getRealUrl(link);
+        if (!url) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        const background = e.button === 1 || e.ctrlKey || e.metaKey;
+        GM_openInTab(url, { active: !background, insert: true, setParent: true });
+    }
+
+    window.addEventListener('click', onClick, true);
+    window.addEventListener('auxclick', onClick, true);
+})();
