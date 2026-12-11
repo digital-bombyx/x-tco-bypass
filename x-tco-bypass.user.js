@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bypass t.co on X
 // @namespace    https://github.com/digital-bombyx/x-tco-bypass
-// @version      1.3
+// @version      1.4
 // @description  Opens links on X.com directly, skipping the t.co redirect
 // @author       digital-bombyx
 // @license      MIT
@@ -32,15 +32,31 @@
         }
     }
 
-    // Full URL: from the title attribute first (current X markup), then from the link text
+    // Link text without the decorative "…" span. X splits the URL into a hidden
+    // "https://" span, the visible part, a hidden span with the rest of the URL
+    // and a separate "…" span. The "…" only marks a full URL when the hidden
+    // span with the rest of the URL comes right before it; otherwise the text
+    // is really truncated and null is returned.
+    function textWithoutEllipsis(link) {
+        const text = link.textContent.trim();
+        if (!text.endsWith('…')) return text;
+
+        const spans = link.querySelectorAll('span');
+        const ellipsis = spans[spans.length - 1];
+        if (!ellipsis || ellipsis.textContent.trim() !== '…') return null;
+
+        const tail = ellipsis.previousSibling;
+        if (!tail || tail.nodeType !== Node.ELEMENT_NODE
+            || tail.getAttribute('aria-hidden') !== 'true' || !tail.textContent.trim()) return null;
+
+        return text.slice(0, -1).trim();
+    }
+
+    // Full URL: from the title attribute (older X markup), then from the link text
     function extractRealUrl(link) {
         const fromTitle = toUrl(link.getAttribute('title'));
         if (fromTitle) return fromTitle;
-
-        const text = link.textContent.trim();
-        // Text ending with an ellipsis is truncated, so it is not a usable URL
-        if (text.endsWith('…')) return null;
-        return toUrl(text);
+        return toUrl(textWithoutEllipsis(link));
     }
 
     function processLink(link) {
