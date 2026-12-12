@@ -11,9 +11,9 @@ Updates are pulled automatically from this repository.
 
 ## How it works
 
-- X keeps the full URL inside the link: a hidden `https://`, the visible part, a hidden rest of the URL and a decorative `…`. The script joins these parts and drops the `…`.
+- X often keeps the full URL inside the link, split into hidden and visible parts with a decorative `…`. The `…` can come at the end (hidden `https://`, visible part, hidden rest, `…`) or at the start (`…`, hidden beginning, visible end). The script joins the parts and drops the `…`.
 - Older X markup stored the full URL in the `title` attribute; it is still used when present.
-- Really truncated text (a `…` with no hidden rest of the URL before it) is never used: such a link stays on `t.co`.
+- Some links carry only truncated text (like `github.com/user/repo-…`) and no full URL at all. When you hover such a link (or click it), the script asks `t.co` where it leads: an anonymous request without cookies, made once per link. Truncated text itself is never used as a URL.
 - Each link's `href` is replaced with the real URL, so hovering shows where the link actually goes.
 - The script handles the click itself and opens the link in a new tab, so X cannot swap the URL. Middle click and Ctrl+click open the tab in the background.
 
